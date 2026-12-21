@@ -25,6 +25,8 @@ export interface AuthState {
   startEnroll: () => Promise<Enrollment>;
   confirmEnroll: (factorId: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Read the merchant account again (branches, points rule, plan, shop name) after something changed. */
+  refreshStaff: () => Promise<void>;
 }
 
 /**

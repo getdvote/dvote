@@ -23,7 +23,8 @@
     "db:pull": "prisma db pull --config prisma7.config.ts && node prisma/fix-introspection.cjs && prisma generate --config prisma7.config.ts",
     "postinstall": "prisma generate",
     "storage:setup": "nest build && node dist/scripts/setup-storage.js",
-    "db:backup": "node scripts/backup-db.cjs"
+    "db:backup": "node scripts/backup-db.cjs",
+    "db:reset-keep-admin": "node scripts/reset-keep-admin.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
