@@ -13,7 +13,7 @@ import {
   BillListIcon as ReceiptTextActive,
   SettingsIcon as SettingsActive,
 } from '@solar-icons/react/bold-duotone';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import {
   GraphUpIcon as ChartLine,
@@ -30,8 +30,8 @@ import {
   ShopIcon as Store,
   UsersGroupRoundedIcon as Users,
 } from '@solar-icons/react/linear';
-import { useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
 import { ContactDvote } from '../components/ContactDvote';
 import { type StaffMe, type Vendor } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -101,7 +101,31 @@ export function useMyVendor(): Vendor {
   );
 }
 
+/** Keeps useMe() current: read again after every saved change and when moving to another page. */
+function useFreshMe() {
+  const { refreshStaff } = useAuth();
+  const { pathname } = useLocation();
+  const mutations = useQueryClient().getMutationCache();
+  const shown = useRef(pathname);
+
+  useEffect(() => {
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    void refreshStaff();
+  }, [pathname, refreshStaff]);
+
+  useEffect(
+    () =>
+      mutations.subscribe((e) => {
+        // scans change points, never the shop's setup
+        if (e.type === 'updated' && e.action.type === 'success' && shown.current !== '/scan') void refreshStaff();
+      }),
+    [mutations, refreshStaff],
+  );
+}
+
 export function VendorLayout({ children }: { children: ReactNode }) {
+  useFreshMe();
   const me = useMe();
   const vendor = useMyVendor();
   const isAdmin = me.role === 'vendor_admin';

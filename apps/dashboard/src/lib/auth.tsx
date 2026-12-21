@@ -80,6 +80,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [signOut, openSignupShop]);
 
+  /**
+   * What sign-in returned goes out of date (a branch or a points rule added later, a new shop name).
+   * Quiet: a failed refresh keeps what we have, and an unchanged answer keeps the same object, so
+   * nothing on the page renders again.
+   */
+  const refreshStaff = useCallback(async () => {
+    const me = await vendorApi.me().catch(() => null);
+    if (me) setStaff((old) => (!old || old.id !== me.id || JSON.stringify(old) === JSON.stringify(me) ? old : me));
+  }, []);
+
   /** After a password (or a stored session): decide what's still needed. */
   const resolve = useCallback(async () => {
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
@@ -155,8 +165,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ status, admin, staff, notice, trial, lapsed, signIn, verifyCode, startEnroll, confirmEnroll, signOut }),
-    [status, admin, staff, notice, trial, lapsed, signIn, verifyCode, startEnroll, confirmEnroll, signOut],
+    () => ({ status, admin, staff, notice, trial, lapsed, signIn, verifyCode, startEnroll, confirmEnroll, signOut, refreshStaff }),
+    [status, admin, staff, notice, trial, lapsed, signIn, verifyCode, startEnroll, confirmEnroll, signOut, refreshStaff],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
