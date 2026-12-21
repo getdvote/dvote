@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { DASHBOARD } from '../playwright.config';
 import { expectGoodLayout } from '../lib/audit';
 import { branches } from '../lib/fixtures';
-import { mockApi, signIn } from '../lib/mock-api';
+import { mockApi, setLanguage, signIn } from '../lib/mock-api';
 import { KEY_VIEWPORTS, VIEWPORTS } from '../lib/viewports';
 
 /** Dialogs, sheets and menus: opened by a click, so checked on their own. */
@@ -88,4 +88,26 @@ test('invite drawer: the branch picker comes before the role’s permissions', a
   const branch = await page.getByText('Choose a branch').boundingBox();
   const perms = await page.getByRole('heading', { name: /can do/ }).boundingBox();
   expect(branch && perms && branch.y < perms.y).toBe(true);
+});
+
+test.describe('scan on a phone', () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+    permissions: [],
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+  });
+  test('starts with the camera, not the hand scanner', async ({ page }) => {
+    await setLanguage(page, 'en');
+    await mockApi(page, 'vendor_admin');
+    await signIn(page);
+    await page.addInitScript((id) => localStorage.setItem('dvote-till-branch', id), branches[0].id);
+    await page.goto(`${DASHBOARD}/scan`);
+    await page.getByRole('button', { name: /^Scan card/ }).click();
+    await expect(page.getByRole('radio', { name: 'Camera' })).toBeChecked();
+    const box = (await page.locator('[data-slot=dialog-content]').boundingBox())!;
+    expect(box.x).toBe(0);
+    expect(box.width).toBe(390);
+  });
 });

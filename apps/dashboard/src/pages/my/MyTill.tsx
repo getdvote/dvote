@@ -321,13 +321,16 @@ type ScanMode = 'scanner' | 'camera';
 /** A whole dvote code: scanners without an Enter suffix are checked once one has arrived. */
 const FULL_CODE = /^dvote:(q1|c1):[A-Za-z0-9_-]{22}$/; // 16 bytes in base64url, as the API makes them
 
+/** A phone or tablet (a Windows touch till has a hand scanner, so it counts as a computer). */
+const isHandheld = () => window.matchMedia('(pointer: coarse)').matches && !/Windows/i.test(navigator.userAgent);
+
 /**
- * Read the customer's QR: with a hand scanner (first and default: most cafés have one and no
- * camera at the till) or the computer's camera. The scanner "types" into a field that keeps focus.
+ * Read the customer's QR: with a hand scanner (the default on a computer: most cafés have one and no
+ * camera at the till) or the camera (the default on a phone or tablet). The scanner "types" into a field that keeps focus.
  */
 function ScanStep({ step, setStep, branchId, phone }: { phone?: boolean; step: Extract<Step, { kind: 'scan' }>; setStep: (s: Step) => void; branchId?: string }) {
   const vendorApi = useVendorApi();
-  const [mode, setMode] = useState<ScanMode>(phone ? 'camera' : 'scanner');
+  const [mode, setMode] = useState<ScanMode>(() => (phone || isHandheld() ? 'camera' : 'scanner'));
   const [typed, setTyped] = useState('');
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);

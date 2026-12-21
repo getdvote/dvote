@@ -378,8 +378,9 @@
     width: 100%;
     max-width: 100%;
     max-height: calc(100dvh - env(safe-area-inset-top) - 4rem);
-    translate: none;
-    transform: none;
+    /* not `translate: none` + `transform: none`: the build's minifier drops the first one, and every
+       dialog then opens half off the screen on phones (live only, never in dev) */
+    translate: 0 0;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     background-color: var(--popover);
     overflow-x: hidden;
