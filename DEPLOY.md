@@ -77,7 +77,7 @@ Authentication (either project): Email on, "Confirm email" on, Facebook off (no 
 ## 6. API → `api.dvote.co` (host to decide)
 **Railway:** New project → Deploy from GitHub repo `getdvote/dvote` → root directory `apps/api` (uses the `Dockerfile`) → region Europe West → Variables: every line of `apps/api/.env.production.example`, filled in → Settings → Networking → Custom domain `api.dvote.co` → in Cloudflare DNS add the CNAME it shows (**Proxied**). Keep **one** instance (live updates, rate limits and background jobs are in memory).
 **Hetzner:** a small VPS running the same Docker image behind Caddy; ask for the server files before choosing it.
-Production settings to remember: `CORS_ORIGINS=https://m.dvote.co,https://merchant.dvote.co,https://admin.dvote.co`, `PUBLIC_WEB_URL=https://m.dvote.co`, `STAFF_INVITE_REDIRECT_URL=https://merchant.dvote.co/set-password`, `TRUST_PROXY=2`, `ADMIN_MFA_REQUIRED=true`, `GOOGLE_WALLET_KEY_JSON` (whole key on one line), `WALLET_TOKEN_SECRET` (never change once cards exist).
+Production settings to remember: `CORS_ORIGINS=https://dvote.co,https://m.dvote.co,https://merchant.dvote.co,https://admin.dvote.co`, `PUBLIC_WEB_URL=https://m.dvote.co`, `STAFF_INVITE_REDIRECT_URL=https://merchant.dvote.co/set-password`, `TRUST_PROXY=2`, `ADMIN_MFA_REQUIRED=true`, `GOOGLE_WALLET_KEY_JSON` (whole key on one line), `WALLET_TOKEN_SECRET` (never change once cards exist).
 Test: `https://api.dvote.co/api/health` → ok. Until the API is live, storefront shop pages show "Can't reach dvote right now" (expected).
 
 ## 7. Emails from your domain (Resend)
